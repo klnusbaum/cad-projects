@@ -17,7 +17,29 @@ peg_radius=3;
 peg_tolerance=0.1;
 lid_height=5;
 
-part="front_left_side";
+part="assembled";
+
+module half_rounded_cube(dims) {
+    difference() {
+        cube(dims);
+        cube([gf_cup_corner_radius/2, gf_cup_corner_radius/2, dims[2]]);
+        translate([dims[0]-gf_cup_corner_radius/2,0, 0]) {
+            cube([gf_cup_corner_radius/2, gf_cup_corner_radius/2, dims[2]]);
+        }
+    }
+    translate([gf_cup_corner_radius/2, gf_cup_corner_radius/2, 0]){
+        cylinder(h=dims[2], r=gf_cup_corner_radius/2);
+    }
+    translate([dims[0]-gf_cup_corner_radius/2, gf_cup_corner_radius/2, 0]){
+        cylinder(h=dims[2], r=gf_cup_corner_radius/2);
+    }
+}
+
+module full_rounded_cube(dims) {
+    linear_extrude(dims[2])
+    offset(r=gf_cup_corner_radius)
+        square([dims[0],dims[1]]);
+}
 
 module peg_hole() {
     cylinder(r=peg_radius, h=peg_height);
@@ -30,7 +52,7 @@ module peg() {
 module lid(pad_length,pad_width) {
     translate([0,0,wall_height+pad_interface_height+peg_height]) {
         difference(){
-            cube([pad_length*gf_pitch, pad_width * gf_pitch, lid_height]);
+            full_rounded_cube([pad_length*gf_pitch, pad_width * gf_pitch, lid_height]);
             translate([gf_pitch/2,wall_width+wall_support_dim/2,0]){
                 peg_hole();
             }
@@ -52,7 +74,7 @@ module lid(pad_length,pad_width) {
 
 module base(pad_length) {
 translate([0,0,pad_interface_height])
-    cube([pad_length*gf_pitch,gf_pitch,floor_height-epsilon]);
+     half_rounded_cube([pad_length*gf_pitch,gf_pitch,floor_height-epsilon]);
     pad_grid(pad_length,1);
 }
 
@@ -65,7 +87,7 @@ module wall_support() {
 
 module wall(pad_length) {
     translate([0,0,pad_interface_height+floor_height-epsilon]) {
-        cube([pad_length*gf_pitch,wall_width,wall_height]);
+        half_rounded_cube([pad_length*gf_pitch,wall_width,wall_height]);
         translate([(gf_pitch-wall_support_dim)/2,wall_width,0]){
             wall_support();
         }
@@ -123,6 +145,23 @@ module test_narrow_front_lid() {
     lid(3,1);
 }
 
+module test_wall() {
+    wall(3);
+}
+
+module test_side() {
+    side(2);
+}
+
+module test_lid() {
+    lid(2,1);
+}
+
+module test_side_and_lid() {
+    test_side();
+    test_lid();
+}
+
 module assembled() {
     front_left_side();
     front_right_side();
@@ -146,6 +185,14 @@ if (part == "front_left_side") {
     back_lid();
 } else if (part == "test_narrow_front_lid") {
     test_narrow_front_lid();
+} else if (part == "test_wall") {
+    test_wall();
+} else if (part == "test_side") {
+    test_side();
+} else if (part == "test_lid") {
+    test_lid();
+} else if (part == "test_side_and_lid") {
+    test_side_and_lid();
 } else {
     assembled();
 }
